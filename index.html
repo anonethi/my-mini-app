@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root { --bg: var(--tg-theme-bg-color); --txt: var(--tg-theme-text-color); --btn: var(--tg-theme-button-color); }
+        body { background: var(--bg); color: var(--txt); font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        #score { font-size: 3rem; font-weight: bold; margin-bottom: 20px; }
+        button { background: var(--btn); color: white; border: none; padding: 20px 40px; border-radius: 15px; font-size: 1.5rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="score">0</div>
+    <button id="tap">TAP ME! 🚀</button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        const API_URL = "https://your-backend-domain.com"; // UPDATE THIS
+        let count = 0;
+
+        tg.expand();
+        
+        async function apiCall(path, method = 'GET', body = null) {
+            const res = await fetch(`${API_URL}${path}`, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'initData': tg.initData },
+                body: body ? JSON.stringify(body) : null
+            });
+            return res.json();
+        }
+
+        // Sync with backend on load
+        apiCall('/get_score').then(data => {
+            count = data.score;
+            document.getElementById('score').innerText = count;
+        });
+
+        document.getElementById('tap').onclick = () => {
+            count++;
+            document.getElementById('score').innerText = count;
+            tg.HapticFeedback.impactOccurred('medium');
+            apiCall('/save_score', 'POST', { score: count });
+        };
+    </script>
+</body>
+</html>
